@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { errorMessage } from '../api';
+import AuthShell, { AuthField, IconLock, IconMail, Spinner } from '../AuthShell';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -28,16 +29,21 @@ export default function Login() {
   }
 
   return (
-    <div className="login-wrap">
-      <form className="card login-card" onSubmit={handleSubmit}>
-        <h2>Connexion Admin</h2>
-        {error && <div className="error">{error}</div>}
-        <input type="email" placeholder="Email" value={email}
-               onChange={(e) => setEmail(e.target.value)} required />
-        <input type="password" placeholder="Mot de passe" value={password}
-               onChange={(e) => setPassword(e.target.value)} required />
-        <button disabled={loading}>{loading ? 'Connexion...' : 'Se connecter'}</button>
+    <AuthShell variant="admin" title="Bon retour !" subtitle="Connecte-toi à l'espace de ton restaurant">
+      {error && <div className="auth-error" key={error}>{error}</div>}
+
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <AuthField icon={IconMail} type="email" placeholder="Email" autoComplete="email"
+                   value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <AuthField icon={IconLock} type="password" placeholder="Mot de passe" autoComplete="current-password"
+                   value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <div className="auth-row">
+          <Link to="/forgot-password" className="auth-small">Mot de passe oublié ?</Link>
+        </div>
+        <button className="auth-btn" disabled={loading}>
+          {loading ? <><Spinner /> Connexion...</> : 'Se connecter'}
+        </button>
       </form>
-    </div>
+    </AuthShell>
   );
 }

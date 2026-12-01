@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.use(authenticate, authorize('ADMIN'));
 
-//recupere le restau depuis le token 
+//un middleware qui recupere le restau depuis le token 
 router.use((req, res, next) => {
   if (!req.user.restaurantId) {
     return res.status(403).json({ message: 'Aucun restaurant associé à ce compte' });
@@ -39,7 +39,7 @@ router.put('/restaurant', wrap(async (req, res) => {
   res.json(await prisma.restaurants.update({ where: { id: req.restaurantId }, data }));
 }));
 
-// catégories 
+//route de catégories 
 
 router.post('/categories', wrap(async (req, res) => {
   const { name, description } = req.body;

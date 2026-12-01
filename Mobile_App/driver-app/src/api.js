@@ -28,7 +28,7 @@ api.interceptors.response.use(
 
 export function errorMessage(err) {
   if (err.response) return err.response.data?.message || `Erreur ${err.response.status}`;
-  if (err.request) return "Serveur injoignable. Vérifie le Wi-Fi et l'adresse dans config.js";
+   if (err.request) return `Serveur injoignable (${API_URL}) : ${err.code || err.message}`;
   return err.message;
 }
 

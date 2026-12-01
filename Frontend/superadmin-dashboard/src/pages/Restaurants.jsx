@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import api, { errorMessage } from '../api';
 
-const emptyForm = { name: '', address: '', phone: '', description: '', latitude: '', longitude: '' };
+const emptyForm = { name: '', address: '', phone: '', description: '', latitude: '', longitude: '' , logo_url: '' , commission_rate: '10'};
 
 export default function Restaurants() {
   const [restaurants, setRestaurants] = useState([]);
@@ -46,6 +46,8 @@ export default function Restaurants() {
       description: r.description || '',
       latitude: r.latitude ?? '',
       longitude: r.longitude ?? '',
+      logo_url: r.logo_url || '',
+      commission_rate: r.commission_rate,
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -59,6 +61,8 @@ export default function Restaurants() {
       description: form.description || null,
       latitude: form.latitude === '' ? null : Number(form.latitude),
       longitude: form.longitude === '' ? null : Number(form.longitude),
+      logo_url: form.logo_url || null,
+      commission_rate: form.commission_rate === '' ? 10 : Number(form.commission_rate),
     };
     run(async () => {
       if (editingId) await api.put(`/superadmin/restaurants/${editingId}`, body);
@@ -89,6 +93,9 @@ export default function Restaurants() {
           <input placeholder="Description" value={form.description} onChange={setField('description')} />
           <input placeholder="Latitude" type="number" step="any" value={form.latitude} onChange={setField('latitude')} />
           <input placeholder="Longitude" type="number" step="any" value={form.longitude} onChange={setField('longitude')} />
+          <input placeholder="URL de la photo (https://...)" value={form.logo_url} onChange={setField('logo_url')} />
+          <input placeholder="Commission (%)" type="number" step="0.01" min="0" max="100"
+                 value={form.commission_rate} onChange={setField('commission_rate')} />
           <button>{editingId ? 'Enregistrer' : 'Ajouter'}</button>
           {editingId && <button type="button" className="secondary" onClick={resetForm}>Annuler</button>}
         </div>
@@ -96,7 +103,7 @@ export default function Restaurants() {
 
       <table>
         <thead>
-          <tr><th>Restaurant</th><th>Adresse</th><th>Téléphone</th><th>Ouverture</th><th>Statut</th><th></th></tr>
+          <tr><th>Restaurant</th><th>Adresse</th><th>Téléphone</th><th>Ouverture</th><th>Statut</th><th>Commission</th><th></th></tr>
         </thead>
         <tbody>
           {restaurants.map((r) => (
@@ -116,6 +123,7 @@ export default function Restaurants() {
                   {r.is_active ? 'Suspendre' : 'Réactiver'}
                 </button>
               </td>
+              <td>{Number(r.commission_rate)} %</td>
             </tr>
           ))}
         </tbody>

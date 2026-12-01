@@ -78,6 +78,7 @@ router.post('/', wrap(async (req, res) => {
       data: {
         client_id: BigInt(req.user.id),
         restaurant_id: restaurantId,
+        commission_rate: restaurant.commission_rate,
         phone: String(phone).trim(),
         latitude,
         longitude,

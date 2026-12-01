@@ -96,7 +96,7 @@ export default function Orders() {
                     </ul>
                     <p><strong>Téléphone du client :</strong> {o.phone}</p>
                     {o.address_details && <p><strong>Adresse :</strong> {o.address_details}</p>}
-                    <p>
+                    <p className="link-maps">
                       <a href={`https://www.google.com/maps?q=${o.latitude},${o.longitude}`} target="_blank" rel="noreferrer">
                         Voir la position sur la carte
                       </a>

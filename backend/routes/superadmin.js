@@ -59,9 +59,17 @@ async function createAccount(req, res, role) {
 
 router.post('/restaurants', async (req, res) => {
   try {
-    const { name, description, address, phone, logo_url, latitude, longitude } = req.body;
+    const { name, description, address, phone, logo_url, latitude, longitude,commission_rate } = req.body;
     if (!name) return res.status(400).json({ message: 'Le nom est obligatoire' });
 
+    const data = { name, description, address, phone, logo_url, latitude, longitude };
+    if (commission_rate !== undefined && commission_rate !== '') {
+      const rate = Number(commission_rate);
+      if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+        return res.status(400).json({ message: 'Le taux de commission doit être entre 0 et 100' });
+      }
+      data.commission_rate = rate;
+    }
     const restaurant = await prisma.restaurants.create({
       data: { name, description, address, phone, logo_url, latitude, longitude },
     });
@@ -84,10 +92,18 @@ router.put('/restaurants/:id', async (req, res) => {
   if (!id) return res.status(400).json({ message: 'Id invalide' });
 
   const allowed = ['name', 'description', 'address', 'phone', 'logo_url',
-                   'latitude', 'longitude', 'is_active', 'is_open'];
+           'latitude', 'longitude', 'is_active', 'is_open', 'commission_rate'];
   const data = {};
   for (const key of allowed) {
     if (req.body[key] !== undefined) data[key] = req.body[key];
+    
+  }
+  if (data.commission_rate !== undefined) {
+    const rate = Number(data.commission_rate);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+      return res.status(400).json({ message: 'Le taux de commission doit être entre 0 et 100' });
+    }
+    data.commission_rate = rate;
   }
 
   try {
@@ -263,6 +279,81 @@ router.get('/stats', async (req, res) => {
         deliveries: driverStats.get(d.id)?._count._all || 0,
       })),
     });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+//  COMMISSIONS 
+
+// Commissions dues à la plateforme pour une année : taux copié dans chaque commande livrée
+router.get('/commissions', async (req, res) => {
+  try {
+    const currentYear = new Date().getFullYear();
+    const year = req.query.year ? Number(req.query.year) : currentYear;
+    if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+      return res.status(400).json({ message: 'Année invalide' });
+    }
+
+    const from = new Date(year, 0, 1);
+    const to = new Date(year + 1, 0, 1);
+
+    const [orders, restaurants, first] = await Promise.all([
+      prisma.orders.findMany({
+        where: { status: 'DELIVERED', delivered_at: { gte: from, lt: to } },
+        select: { restaurant_id: true, total: true, commission_rate: true },
+      }),
+      prisma.restaurants.findMany({
+        select: { id: true, name: true, commission_rate: true },
+        orderBy: { id: 'asc' },
+      }),
+      prisma.orders.findFirst({
+        where: { status: 'DELIVERED', delivered_at: { not: null } },
+        orderBy: { delivered_at: 'asc' },
+        select: { delivered_at: true },
+      }),
+    ]);
+
+    // Calcul en centimes pour éviter les erreurs d'arrondi
+    const sums = new Map();
+    for (const o of orders) {
+      const cents = Math.round(Number(o.total) * 100);
+      const commission = Math.round((cents * Number(o.commission_rate)) / 100);
+      const row = sums.get(o.restaurant_id) || { orders: 0, revenue: 0, commission: 0 };
+      row.orders += 1;
+      row.revenue += cents;
+      row.commission += commission;
+      sums.set(o.restaurant_id, row);
+    }
+
+    const rows = restaurants.map((r) => {
+      const v = sums.get(r.id) || { orders: 0, revenue: 0, commission: 0 };
+      return {
+        id: r.id,
+        name: r.name,
+        rate: Number(r.commission_rate),
+        delivered_orders: v.orders,
+        revenue: v.revenue / 100,
+        commission: v.commission / 100,
+      };
+    });
+
+    const totals = rows.reduce(
+      (t, r) => ({
+        orders: t.orders + r.delivered_orders,
+        revenue: t.revenue + r.revenue,
+        commission: t.commission + r.commission,
+      }),
+      { orders: 0, revenue: 0, commission: 0 }
+    );
+
+    // Années proposées : de la première livraison à l'année en cours
+    const startYear = Math.min(first ? first.delivered_at.getFullYear() : currentYear, year);
+    const years = [];
+    for (let y = Math.max(currentYear, year); y >= startYear; y--) years.push(y);
+
+    res.json({ year, years, totals, restaurants: rows });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Erreur serveur' });

@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from 'react';
 import api from './api';
 
 const AuthContext = createContext(null);
-//provider pour partager lesd données
+//provider pour partager les données
 export function AuthProvider({ children }) {
     //useState gérer une donnée qui peut changer dans un composant React
   const [user, setUser] = useState(() => {

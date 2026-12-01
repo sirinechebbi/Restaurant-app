@@ -16,6 +16,7 @@ export default function Layout() {
           <NavLink to="/drivers">Livreurs</NavLink>
           <NavLink to="/clients">Clients</NavLink>
           <NavLink to="/orders">Commandes</NavLink>
+          <NavLink to="/commissions">Commissions</NavLink>
         </nav>
         <div className="sidebar-footer">
           <small>{user.full_name}</small>

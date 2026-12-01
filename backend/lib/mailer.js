@@ -1,14 +1,15 @@
-const nodemailer = require('nodemailer');
-
+const nodemailer = require('nodemailer');//bibio nodemailer
+//configuration smtp . 465 port pour l''evoi des emails
 const port = Number(process.env.SMTP_PORT || 465);
-
+//transporter objet permet d'établir 
+// la connexion avec le serveur SMTP 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port,
   secure: port === 465,
   auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
 });
-
+//empêcher l'interprétation de caractères spéciaux comme HTML
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

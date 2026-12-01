@@ -5,7 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import * as SecureStore from 'expo-secure-store';
+
 import { Ionicons } from '@expo/vector-icons';
 import { AuthProvider, useAuth } from './src/AuthContext';
 import { CartProvider } from './src/CartContext';
@@ -21,7 +21,7 @@ import CheckoutScreen from './src/screens/CheckoutScreen';
 import OrdersScreen from './src/screens/OrdersScreen';
 import OrderDetailScreen from './src/screens/OrderDetailScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
-
+import { storage } from './src/storage';
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
 
@@ -46,7 +46,7 @@ function Root() {
 
   // Pour revoir l'onboarding pendant les tests : remplace temporairement la ligne setOnboarded(v === '1') par setOnboarded(false)
   useEffect(() => {
-    SecureStore.getItemAsync('onboarded')
+    storage.get('onboarded')
       .then((v) => setOnboarded(v === '1'))
       .catch(() => setOnboarded(true));
   }, []);

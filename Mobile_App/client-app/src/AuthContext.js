@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
+import { storage } from './storage';
 import api, { setToken, setUnauthorizedHandler } from './api';
 
 const AuthContext = createContext(null);
@@ -10,21 +10,22 @@ export function AuthProvider({ children }) {
 
   async function logout() {
     setToken(null);
-    await SecureStore.deleteItemAsync('token');
+    await storage.remove('token');
     setUser(null);
   }
-    async function updateProfile(changes) {
+
+  async function updateProfile(changes) {
     const { data } = await api.put('/auth/profile', changes);
     setUser(data); // l'écran de profil et la commande affichent aussitôt les nouvelles valeurs
     return data;
   }
 
-  // Au démarrage : on retrouve la session enregistrée sur le téléphone
+  // Au démarrage : on retrouve la session enregistrée sur l'appareil
   useEffect(() => {
     setUnauthorizedHandler(logout);
     (async () => {
       try {
-        const saved = await SecureStore.getItemAsync('token');
+        const saved = await storage.get('token');
         if (saved) {
           setToken(saved);
           const { data } = await api.get('/auth/me');
@@ -45,7 +46,7 @@ export function AuthProvider({ children }) {
       throw new Error('Cette application est réservée aux clients');
     }
     setToken(data.token);
-    await SecureStore.setItemAsync('token', data.token);
+    await storage.set('token', data.token);
     setUser(data.user);
   }
 
@@ -60,7 +61,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout,updateProfile  }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

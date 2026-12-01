@@ -6,7 +6,7 @@ import Stats from './pages/Stats';
 import Restaurants from './pages/Restaurants';
 import Accounts from './pages/Accounts';
 import Orders from './pages/Orders';
-
+import Commissions from './pages/Commissions';
 function Protected({ children }) {
   const { user } = useAuth();
   return user ? children : <Navigate to="/login" replace />;
@@ -21,6 +21,7 @@ export default function App() {
         <Route path="/restaurants" element={<Restaurants />} />
         <Route path="/admins"
                element={<Accounts key="admins" endpoint="admins" title="Comptes Admin" withRestaurant />} />
+        <Route path="/commissions" element={<Commissions />} />
         <Route path="/drivers"
                element={<Accounts key="drivers" endpoint="drivers" title="Livreurs" />} />
                 <Route path="/clients"

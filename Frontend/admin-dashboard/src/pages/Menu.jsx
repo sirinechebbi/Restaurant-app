@@ -11,6 +11,13 @@ export default function Menu() {
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
 
+  // Miniature du plat : affiche un "?" rouge si le lien n'est pas une vraie image
+function Thumb({ url }) {
+  const [failed, setFailed] = useState(false);
+  if (!url) return null;
+  if (failed) return <div className="thumb thumb-error" title="Lien d'image invalide">?</div>;
+  return <img className="thumb" src={url} alt="" onError={() => setFailed(true)} />;
+} 
   async function load() {
     try {
       const [c, i] = await Promise.all([
@@ -148,9 +155,14 @@ export default function Menu() {
           {items.length === 0 && <tr><td colSpan="5">Aucun plat.</td></tr>}
           {items.map((item) => (
             <tr key={item.id}>
-              <td>
-                <strong>{item.name}</strong>
-                {item.description && <div className="muted">{item.description}</div>}
+                            <td>
+                <div className="row" style={{ flexWrap: 'nowrap' }}>
+                  <Thumb key={item.image_url} url={item.image_url} />
+                  <div>
+                    <strong>{item.name}</strong>
+                    {item.description && <div className="muted">{item.description}</div>}
+                  </div>
+                </div>
               </td>
               <td>{categoryName(item.category_id)}</td>
               <td>{Number(item.price).toFixed(2)} DT</td>

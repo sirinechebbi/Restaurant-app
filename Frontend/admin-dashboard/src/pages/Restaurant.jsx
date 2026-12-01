@@ -31,6 +31,7 @@ export default function Restaurant() {
       description: f.get('description'),
       address: f.get('address'),
       phone: f.get('phone'),
+      logo_url: f.get('logo_url') || null,
     });
   }
 
@@ -58,6 +59,7 @@ export default function Restaurant() {
         <div className="row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
           <input name="address" placeholder="Adresse" defaultValue={r.address || ''} />
           <input name="phone" placeholder="Téléphone" defaultValue={r.phone || ''} />
+          <input name="logo_url" placeholder="URL de la photo (https://...)" defaultValue={r.logo_url || ''} />
           <input name="description" placeholder="Description" defaultValue={r.description || ''} />
           <button style={{ alignSelf: 'flex-start' }}>Enregistrer</button>
         </div>

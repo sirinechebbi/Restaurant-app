@@ -1,7 +1,8 @@
 const jwt = require('jsonwebtoken');
 const prisma = require('../prisma');
 //verifie le token JWT
-// Vérifie le token, puis que le compte existe toujours et est actif
+
+// Vérifie le token, puis que le compte existe toujours et il est actif
 async function authenticate(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;

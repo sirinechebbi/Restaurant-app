@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../api';
+import AuthShell, { AuthField, IconCheck, IconKey, IconLock, IconMail, Spinner } from '../AuthShell';
 
 export default function ForgotPassword() {
   const [step, setStep] = useState(1); // 1 : email, 2 : code + nouveau mot de passe, 3 : terminé
@@ -43,47 +44,59 @@ export default function ForgotPassword() {
     }
   }
 
-  return (
-    <div className="login-wrap">
-      <div className="card login-card">
-        <h2>Mot de passe oublié</h2>
-        {error && <div className="error">{error}</div>}
+  const subtitle = {
+    1: 'Saisis ton email : tu recevras un code de vérification.',
+    2: 'Saisis le code reçu par email et choisis un nouveau mot de passe.',
+    3: '',
+  }[step];
 
+  return (
+    <AuthShell variant="admin" title={step === 3 ? 'C\'est fait !' : 'Mot de passe oublié'} subtitle={subtitle}>
+      {error && <div className="auth-error" key={error}>{error}</div>}
+
+      <div className="auth-step" key={step}>
         {step === 1 && (
-          <form className="login-card" style={{ padding: 0, boxShadow: 'none' }} onSubmit={sendCode}>
-            <p className="muted">Saisis ton email : tu recevras un code de vérification.</p>
-            <input type="email" placeholder="Email" value={email}
-                   onChange={(e) => setEmail(e.target.value)} required />
-            <button disabled={loading}>{loading ? 'Envoi...' : 'Envoyer le code'}</button>
+          <form className="auth-form" onSubmit={sendCode}>
+            <AuthField icon={IconMail} type="email" placeholder="Email" autoComplete="email"
+                       value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <button className="auth-btn" disabled={loading}>
+              {loading ? <><Spinner /> Envoi...</> : 'Envoyer le code'}
+            </button>
           </form>
         )}
 
         {step === 2 && (
-          <form className="login-card" style={{ padding: 0, boxShadow: 'none' }} onSubmit={reset}>
-            {info && <div className="success">{info}</div>}
-            <input placeholder="Code reçu par email (6 chiffres)" value={code}
-                   onChange={(e) => setCode(e.target.value)} maxLength={6} inputMode="numeric" required />
-            <input type="password" placeholder="Nouveau mot de passe (6 caractères min.)" value={password}
-                   onChange={(e) => setPassword(e.target.value)} minLength={6} required />
-            <input type="password" placeholder="Confirmer le mot de passe" value={confirm}
-                   onChange={(e) => setConfirm(e.target.value)} required />
-            <button disabled={loading}>{loading ? 'Enregistrement...' : 'Changer le mot de passe'}</button>
-            <button type="button" className="secondary" onClick={sendCode} disabled={loading}>
+          <form className="auth-form" onSubmit={reset}>
+            {info && <div className="auth-success">{info}</div>}
+            <AuthField icon={IconKey} placeholder="Code à 6 chiffres" maxLength={6} inputMode="numeric"
+                       autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required />
+            <AuthField icon={IconLock} type="password" placeholder="Nouveau mot de passe (6 caractères min.)"
+                       minLength={6} autoComplete="new-password"
+                       value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <AuthField icon={IconLock} type="password" placeholder="Confirmer le mot de passe"
+                       autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+            <button className="auth-btn" disabled={loading}>
+              {loading ? <><Spinner /> Enregistrement...</> : 'Changer le mot de passe'}
+            </button>
+            <button type="button" className="auth-btn ghost" onClick={sendCode} disabled={loading}>
               Renvoyer le code
             </button>
-            <p className="muted">Pense à regarder dans tes spams. Attends une minute avant de redemander un code.</p>
+            <p className="auth-hint">Pense à regarder dans tes spams. Attends une minute avant de redemander un code.</p>
           </form>
         )}
 
         {step === 3 && (
           <>
-            <div className="success">Mot de passe modifié.</div>
-            <Link to="/login">Se connecter</Link>
+            <div className="auth-done"><IconCheck /></div>
+            <p className="auth-sub" style={{ textAlign: 'center' }}>Mot de passe modifié. Tu peux te connecter.</p>
+            <Link to="/login" className="auth-btn">Se connecter</Link>
           </>
         )}
-
-        {step !== 3 && <Link to="/login">Retour à la connexion</Link>}
       </div>
-    </div>
+
+      {step !== 3 && (
+        <p className="auth-link"><Link to="/login" className="auth-small">← Retour à la connexion</Link></p>
+      )}
+    </AuthShell>
   );
 }
