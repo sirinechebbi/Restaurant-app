@@ -277,6 +277,3 @@ Authorization: Bearer VOTRE_TOKEN
 - configurez les accès CORS selon les domaines autorisés ;
 - évitez d'exposer directement PostgreSQL sur Internet.
 
-## Licence
-
-Une licence est présente dans les applications mobiles. Consultez [Mobile_App/client-app/LICENSE](/Mobile_App/client-app/LICENSE) et [Mobile_App/driver-app/LICENSE](/Mobile_App/driver-app/LICENSE).
